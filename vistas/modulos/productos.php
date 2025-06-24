@@ -71,7 +71,7 @@ if ($_SESSION["perfil"] == "Especial") {
               <th>Categoría</th>
               <th>Stock</th>
               <th>Precio de compra</th>
-              <th>Agregado</th>
+              <th>Modificado</th>
               <?php if ($_SESSION["perfil"] == "Administrador") { echo "<th>Acciones</th>"; } ?>
 
             </tr>
@@ -82,7 +82,7 @@ if ($_SESSION["perfil"] == "Especial") {
             <?php
             $item = null;
             $valor = null;
-            $orden = "id";
+            $orden = "descripcion";
 
             $productos = ControladorProductos::ctrMostrarProductos($item, $valor, $orden);
 
@@ -95,7 +95,7 @@ if ($_SESSION["perfil"] == "Especial") {
                         <td>' . $value["categoria"] . '</td>
                         <td>' . $value["stock"] . '</td>
                         <td>' . $value["precio_compra"] . '</td>
-                        <td>' . $value["fecha"] . '</td>';
+                        <td>' . $value["fecha_modificacion"] . '</td>';
 
                 if ($_SESSION["perfil"] == "Administrador") {
                     echo '<td>

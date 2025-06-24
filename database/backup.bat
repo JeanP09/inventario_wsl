@@ -1,31 +1,34 @@
 @echo off
-:: Define la fecha actual
-for /f "tokens=2-4 delims=/ " %%a in ('date /t') do set fecha=%%a_%%b_%%c
+:: Obtiene la fecha en formato AAAA_MM_DD
+for /f %%a in ('wmic os get localdatetime ^| find "."') do set fecha=%%a
+set fecha=%fecha:~0,4%_%fecha:~4,2%_%fecha:~6,2%
 
-:: Ruta del archivo donde se guarda el backup
-set backup_file=C:\xampp\htdocs\inventario\database\backups\backup_inventario_wsl_%fecha%.sql
+:: Ruta del archivo de backup
+set backup_file=C:\xampp\htdocs\inventario_wsl\database\backups\backup_inventario_wsl_%fecha%.sql
 
-:: Mensaje para depuración
-echo Creando backup de base de datos, no cierre esta ventana: %backup_file%
+echo Creando backup de base de datos, no cierre esta ventana...
+echo Guardando en: %backup_file%
 
-:: Guarda los errores y hace el backup de MySQL
+:: Backup con mysqldump
 "C:\xampp\mysql\bin\mysqldump.exe" -u root inventario_wsl > "%backup_file%" 2> error_log.txt
 
-:: Verifica si el backup se creó correctamente
+:: Validación del backup
 if not exist "%backup_file%" (
     echo ERROR: No se pudo generar el backup. Revisa error_log.txt
     type error_log.txt
     exit /b 1
 )
 
-:: Sube el archivo a Google Drive con la aplicación Rclone
-rclone copy "%backup_file%" drive_Database:/Backups/
+:: Subida a Google Drive con Rclone
+rclone copy "%backup_file%" drive_backup_db:/Backups/
 
-:: Borra los backups antiguos mayor a de 7 días
-forfiles /P C:\xampp\htdocs\inventario\database\backups /M *.sql /D -7 /C "cmd /c del @file"
+:: Limpieza de backups locales mayores a 7 días
+forfiles /P "C:\xampp\htdocs\inventario_wsl\database\backups" /M *.sql /D -7 /C "cmd /c del @path"
 
-:: Borra backups antiguos en Google Drive mayor a de 7 días
-rclone delete --min-age 7d drive_Database:/Backups/
+:: Limpieza remota en Google Drive
+rclone delete --min-age 7d drive_backup_db:/Backups/
 
-echo Backup completado correctamente.
+echo ========================================
+echo    BACKUP COMPLETADO CORRECTAMENTE
+echo ========================================
 exit

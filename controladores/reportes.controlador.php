@@ -4,7 +4,6 @@ require_once "modelos/categorias.modelo.php";
 
 class ControladorReportes
 {
-
     public static function ctrDescargarReporte($tipo)
     {
         $tabla = "productos";
@@ -20,50 +19,80 @@ class ControladorReportes
             $pdf->AddPage();
             $pdf->SetFont('helvetica', 'B', 12);
 
-            // Encabezado   
-            function imprimirEncabezado($pdf) {
-                $pdf->Cell(40, 10, 'Codigo', 1, 0, 'C');
-                $pdf->Cell(90, 10, 'Descripcion', 1, 0, 'C');
-                $pdf->Cell(40, 10, 'Categoria', 1, 0, 'C');
-                $pdf->Cell(20, 10, 'Stock', 1, 0, 'C');
-                $pdf->Ln();
+            // Título del reporte
+            $pdf->Cell(0, 10, 'Reporte de Productos', 0, 1, 'C');
+            $pdf->Ln(5);
+
+            // Encabezado de tabla
+            function imprimirEncabezado($pdf)
+            {
+                $pdf->SetFont('helvetica', 'B', 10);
+                $pdf->SetFillColor(200, 200, 200);
+                
+                $pdf->Cell(40, 10, 'Código', 1, 0, 'C', true);
+                $pdf->Cell(70, 10, 'Descripción', 1, 0, 'C', true);
+                $pdf->Cell(40, 10, 'Categoría', 1, 0, 'C', true);
+                $pdf->Cell(20, 10, 'Stock', 1, 0, 'C', true);
+                $pdf->Cell(20, 10, 'Precio', 1, 1, 'C', true);
             }
 
             imprimirEncabezado($pdf);
+            $pdf->SetFont('helvetica', '', 10);
 
             $totalPrecio = 0;
 
-            // Datos
             foreach ($productos as $producto) {
                 if ($pdf->GetY() > 270) {
                     $pdf->AddPage();
                     imprimirEncabezado($pdf);
                 }
+
                 $categoria = ModeloCategorias::mdlMostrarCategorias("categorias", "id", $producto["id_categoria"]);
                 $subtotal = $producto["stock"] * $producto["precio_compra"];
                 $totalPrecio += $subtotal;
-                
-                $pdf->MultiCell(40, 10, $producto["codigo"], 1, 'C', 0, 0);
-                $pdf->MultiCell(90, 10, $producto["descripcion"], 1, 'C', 0, 0);
-                $pdf->Cell(40, 10, $categoria["categoria"], 1, 0, 'C');
-                $pdf->Cell(20, 10, $producto["stock"], 1, 0, 'C');
-                // $pdf->Cell(30, 10, number_format($producto["precio_compra"], 2), 1, 0, 'C');
-                $pdf->Ln();
+
+                // Posición inicial
+                $x = $pdf->GetX();
+                $y = $pdf->GetY();
+
+                // MultiCell para Código
+                $pdf->MultiCell(40, 10, $producto["codigo"], 1, 'C');
+
+                // Calcular altura alcanzada por Código
+                $y_fin_codigo = $pdf->GetY();
+
+                // Volver a la posición inicial para la descripción
+                $pdf->SetXY($x + 40, $y);
+
+                // MultiCell para Descripción
+                $pdf->MultiCell(70, 10, $producto["descripcion"], 1, 'L');
+
+                // Calcular altura alcanzada por Descripción
+                $y_fin_descripcion = $pdf->GetY();
+
+                // Determinar la mayor altura alcanzada
+                $altura_max = max($y_fin_codigo, $y_fin_descripcion);
+
+                // Ajustar la posición para las demás celdas
+                $pdf->SetXY($x + 110, $y);
+
+                $pdf->Cell(40, $altura_max - $y, $categoria["categoria"], 1, 0, 'C');
+                $pdf->Cell(20, $altura_max - $y, $producto["stock"], 1, 0, 'C');
+                $pdf->Cell(20, $altura_max - $y, number_format($producto["precio_compra"], 2), 1, 1, 'C');
             }
 
-            // Agregar línea de total
+            // Línea de total
             $pdf->SetFont('helvetica', 'B', 12);
-            $pdf->Cell(130, 10, 'TOTAL:', 1, 0, 'L');
-            $pdf->Cell(60, 10, '$' . number_format($totalPrecio), 1, 0, 'C');
-            $pdf->Ln();
+            $pdf->Cell(150, 10, 'TOTAL:', 1, 0, 'L', true);
+            $pdf->Cell(40, 10, '$' . number_format($totalPrecio, 2), 1, 1, 'C', true);
 
             $pdf->Output('reporte_productos.pdf', 'I');
+
         } elseif ($tipo == "excel") {
             header("Content-Type: application/vnd.ms-excel");
             header("Content-Disposition: attachment; filename=reporte_productos.xls");
 
-            // echo "Codigo\tDescripcion\tCategoria\tStock\tPrecio Compra\tSubtotal\n";
-            echo "Codigo\tDescripcion\tCategoria\tStock\n";
+            echo "Codigo\tDescripcion\tCategoria\tStock\tPrecio Compra\tSubtotal\n";
 
             $totalPrecio = 0;
 
@@ -72,13 +101,11 @@ class ControladorReportes
                 $subtotal = $producto["stock"] * $producto["precio_compra"];
                 $totalPrecio += $subtotal;
 
-                // echo $producto["codigo"] . "\t" . $producto["descripcion"] . "\t" . $categoria["categoria"] . "\t" .
-                    // $producto["stock"] . "\t" . number_format($producto["precio_compra"], 2) . "\t" .
-                    // number_format($subtotal, 2) . "\n";
-                echo $producto["codigo"] . "\t" . $producto["descripcion"] . "\t" . $categoria["categoria"] . "\t" . $producto["stock"] . "\n";
+                echo "{$producto["codigo"]}\t{$producto["descripcion"]}\t{$categoria["categoria"]}\t{$producto["stock"]}\t" . 
+                     number_format($producto["precio_compra"], 2) . "\t" . number_format($subtotal, 2) . "\n";
             }
 
-            echo "\t\t\t\tTOTAL\t" . number_format($totalPrecio, 2) . "\n";
+            echo "\t\t\tTOTAL\t" . number_format($totalPrecio, 2) . "\n";
         }
     }
 }

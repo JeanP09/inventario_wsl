@@ -24,8 +24,9 @@ class ModeloProductos{
 
       $query = "SELECT * FROM $tabla";
       if ($orden != null) {
-        $query .= " ORDER BY $orden";
+        $query .= " ORDER BY TRIM($orden)";
       }
+
 
       $stmt = Conexion::conectar()->prepare($query);
 
@@ -169,7 +170,7 @@ class ModeloProductos{
   OBTENER DATOS PARA REPORTE
   =============================================*/
   static public function mdlObtenerDatosReporte($tabla) {
-    $stmt = Conexion::conectar()->prepare("SELECT * FROM $tabla");
+    $stmt = Conexion::conectar()->prepare("SELECT * FROM $tabla ORDER BY TRIM(descripcion)");
     $stmt->execute();
     return $stmt->fetchAll();
   }

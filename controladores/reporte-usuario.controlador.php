@@ -63,6 +63,8 @@ class ControladorReporteUsuario {
         $totalGanancia = 0;
         
         foreach ($ventas as $item){
+            $item["ganancia"] = $item["neto"] - $item["precio_compra_total"];
+
 
             $cliente = ControladorClientes::ctrMostrarClientes("id", $item["id_cliente"]);
             $vendedor = ControladorUsuarios::ctrMostrarUsuarios("id", $item["id_vendedor"]);
@@ -162,6 +164,8 @@ class ControladorReporteUsuario {
         $totalGanancia = 0;
 
         foreach ($ventas as $item){
+            $item["ganancia"] = $item["neto"] - $item["precio_compra_total"];
+
 
             $cliente = ControladorClientes::ctrMostrarClientes("id", $item["id_cliente"]);
             $vendedor = ControladorUsuarios::ctrMostrarUsuarios("id", $item["id_vendedor"]);

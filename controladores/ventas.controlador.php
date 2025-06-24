@@ -601,6 +601,8 @@ class ControladorVentas
 			$totalGanancia = 0;
 
 			foreach ($ventas as $row => $item) {
+				$item["ganancia"] = $item["neto"] - $item["precio_compra_total"];
+
 				$cliente = ControladorClientes::ctrMostrarClientes("id", $item["id_cliente"]);
 				$vendedor = ControladorUsuarios::ctrMostrarUsuarios("id", $item["id_vendedor"]);
 
