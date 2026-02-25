@@ -25,8 +25,7 @@ class TablaProductosVentas{
 		  	return;
   		}	
 		
-  		$datosJson = '{
-		  "data": [';
+	  		$datos = array();
 
 		  for($i = 0; $i < count($productos); $i++){
 
@@ -60,25 +59,19 @@ class TablaProductosVentas{
 
 		  	$botones =  "<div class='btn-group'><button class='btn btn-primary agregarProducto recuperarBoton' idProducto='".$productos[$i]["id"]."'>Agregar</button></div>"; 
 
-		  	$datosJson .='[
-			      "'.($i+1).'",
-			      "'.$imagen.'",
-			      "'.$productos[$i]["codigo"].'",
-			      "'.$productos[$i]["descripcion"].'",
-			      "'.$productos[$i]["precio_compra"].'",
-			      "'.$stock.'",
-			      "'.$botones.'"
-			    ],';
+		  	$datos[] = array(
+					(string)($i + 1),
+					$imagen,
+					$productos[$i]["codigo"],
+					$productos[$i]["descripcion"],
+					(string)$productos[$i]["precio_compra"],
+					$stock,
+					$botones
+				);
 
 		  }
 
-		  $datosJson = substr($datosJson, 0, -1);
-
-		 $datosJson .=   '] 
-
-		 }';
-		
-		echo $datosJson;
+		echo json_encode(array("data" => $datos));
 
 
 	}
@@ -91,4 +84,3 @@ ACTIVAR TABLA DE PRODUCTOS
 =============================================*/ 
 $activarProductosVentas = new TablaProductosVentas();
 $activarProductosVentas -> mostrarTablaProductosVentas();
-
