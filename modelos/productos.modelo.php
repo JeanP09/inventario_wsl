@@ -24,7 +24,10 @@ class ModeloProductos{
 
       $query = "SELECT * FROM $tabla";
       if ($orden != null) {
-        $query .= " ORDER BY TRIM($orden)";
+        $columnasPermitidas = array("id", "codigo", "descripcion", "fecha", "stock", "precio_compra", "precio_venta", "ventas", "id_categoria");
+        if (in_array($orden, $columnasPermitidas, true)) {
+          $query .= " ORDER BY $orden";
+        }
       }
 
 
