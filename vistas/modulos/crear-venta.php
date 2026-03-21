@@ -160,6 +160,18 @@ if ($_SESSION["perfil"] == "Especial" || $_SESSION["perfil"] == "Vendedor") {
                   });
                 </script>
 
+                <!--=====================================
+                COLUMNAS PRODUCTOS
+                ======================================-->
+
+                <div style="display:flex; gap:15px; margin-bottom:5px;">
+                    <div style="flex:3;">Producto:</div>
+                    <div style="flex:2;"></div>
+                    <div></div>
+                    <div style="flex:2;">Cantidad:</div>
+                    <div style="flex:3;">Precio Unitario:</div>
+                </div>
+
 
                 <!--=====================================
                 ENTRADA PARA AGREGAR PRODUCTO
@@ -184,11 +196,10 @@ if ($_SESSION["perfil"] == "Especial" || $_SESSION["perfil"] == "Vendedor") {
                   <!--=====================================
                   ENTRADA TOTAL
                   ======================================-->
-
+                
                   <div class="col-xs-8 pull-right">
 
                     <table class="table">
-
                       <thead>
 
                         <tr>
