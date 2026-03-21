@@ -28,8 +28,8 @@ class TablaProductos{
 		  	return;
   		}
 		
-  		$datosJson = '{
-		  "data": [';
+	  		$datos = array();
+			$cacheCategorias = array();
 
 		  for($i = 0; $i < count($productos); $i++){
 
@@ -43,10 +43,14 @@ class TablaProductos{
  	 		TRAEMOS LA CATEGORÍA
   			=============================================*/ 
 
-		  	$item = "id";
-		  	$valor = $productos[$i]["id_categoria"];
+			  	$idCategoria = (int)$productos[$i]["id_categoria"];
+			  	if (!isset($cacheCategorias[$idCategoria])) {
+			  		$item = "id";
+			  		$valor = $idCategoria;
+			  		$cacheCategorias[$idCategoria] = ControladorCategorias::ctrMostrarCategorias($item, $valor);
+			  	}
 
-		  	$categorias = ControladorCategorias::ctrMostrarCategorias($item, $valor);
+		  	$categorias = $cacheCategorias[$idCategoria];
 
 		  	/*=============================================
  	 		STOCK
@@ -80,28 +84,21 @@ class TablaProductos{
 
   			}
 
-		 
-		  	$datosJson .='[
-			      "'.($i+1).'",
-			      "'.$imagen.'",
-			      "'.$productos[$i]["codigo"].'",
-			      "'.$productos[$i]["descripcion"].'",
-			      "'.$categorias["categoria"].'",
-			      "'.$stock.'",
-			      "'.$productos[$i]["precio_compra"].'",
-			      "'.$productos[$i]["fecha"].'",
-			      "'.$botones.'"
-			    ],';
+			  	$datos[] = array(
+					(string)($i + 1),
+					$imagen,
+					$productos[$i]["codigo"],
+					$productos[$i]["descripcion"],
+					isset($categorias["categoria"]) ? $categorias["categoria"] : "",
+					$stock,
+					(string)$productos[$i]["precio_compra"],
+					$productos[$i]["fecha"],
+					$botones
+				);
 
 		  }
 
-		  $datosJson = substr($datosJson, 0, -1);
-
-		 $datosJson .=   '] 
-
-		 }';
-		
-		echo $datosJson;
+		echo json_encode(array("data" => $datos));
 
 
 	}
@@ -115,4 +112,3 @@ ACTIVAR TABLA DE PRODUCTOS
 =============================================*/ 
 $activarProductos = new TablaProductos();
 $activarProductos -> mostrarTablaProductos();
-
