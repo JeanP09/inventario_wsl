@@ -22,11 +22,11 @@ if not exist "%backup_file%" (
 :: Subida a Google Drive con Rclone
 rclone copy "%backup_file%" drive_backup_db:/Backups/
 
-:: Limpieza de backups locales mayores a 7 días
-forfiles /P "C:\xampp\htdocs\inventario_wsl\database\backups" /M *.sql /D -7 /C "cmd /c del @path"
+:: Limpieza de backups locales mayores a 30 días
+forfiles /P "C:\xampp\htdocs\inventario_wsl\database\backups" /M *.sql /D -30 /C "cmd /c del @path"
 
 :: Limpieza remota en Google Drive
-rclone delete --min-age 7d drive_backup_db:/Backups/
+rclone delete --min-age 30d drive_backup_db:/Backups/
 
 echo ========================================
 echo    BACKUP COMPLETADO CORRECTAMENTE

@@ -169,7 +169,7 @@ if ($_SESSION["perfil"] == "Especial" || $_SESSION["perfil"] == "Vendedor") {
                     <div style="flex:2;"></div>
                     <div></div>
                     <div style="flex:2;">Cantidad:</div>
-                    <div style="flex:3;">Precio Unitario:</div>
+                    <div style="flex:3;">Valor Unitario:</div>
                 </div>
 
 
